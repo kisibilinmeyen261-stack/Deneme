@@ -1,0 +1,40 @@
+plugins {
+    id 'fabric-loom' version '1.10-SNAPSHOT'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base { archivesName = project.archives_base_name }
+repositories { maven { url = 'https://cursemaven.com' } }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // Traveler's Backpack 1.21.1 - 10.1.39 - Fabric
+    // Modrinth / CurseForge: travelersbackpack-fabric-1.21.1-10.1.39
+    // CurseMaven ID kontrolu: build.gradle'daki satiri kendi indirdigin surumle eslestir
+    // Eger CurseMaven calismazsa, bu iki satiri silip modlari mods klasorune atarak da derleyebilirsin,
+    // cunku kodumuz Traveler's Backpack'in ic API'sine degil, vanilla RecipeManager'a dayaniyor.
+    // modImplementation "curse.maven:travelers-backpack-fabric-524505:XXXXXXX"
+
+    // Simple Uncrafting Table - pitan76 - Fabric 1.4.3 (1.21.1)
+    // modImplementation "curse.maven:simple-uncrafting-table-fabric-523423:5948921"
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") { expand "version": project.version }
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.release = 21 }
+java { withSourcesJar(); sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
+
+publishing {
+    publications { mavenJava(MavenPublication) { from components.java } }
+    repositories { maven { url = "file://${project.projectDir}/repo" } }
+}
