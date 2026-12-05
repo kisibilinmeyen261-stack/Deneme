@@ -1,0 +1,30 @@
+name: Build Mod - JAR Yap
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dosyalari al
+        uses: actions/checkout@v4
+
+      - name: Java 21 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Gradle kur
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Modu derle
+        run: gradle build --stacktrace
+
+      - name: JAR'i kaydet
+        uses: actions/upload-artifact@v4
+        with:
+          name: backpack-uncrafting-jar
+          path: build/libs/*.jar
